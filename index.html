@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAIFUL SMS PRO | Premium Sender</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        
+        body {
+            background-color: #0b0f1a;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 30px;
+        }
+
+        .input-field {
+            background: rgba(31, 41, 55, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: #3b82f6;
+            outline: none;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-send {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Footer styling based on your screenshot */
+        .footer-icon {
+            font-size: 1.8rem;
+            color: #94a3b8;
+            transition: 0.3s;
+        }
+
+        .footer-icon:hover {
+            color: #ffffff;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+
+    <div class="mb-8 text-center">
+        <h1 class="text-4xl font-extrabold tracking-tighter text-white">SAIFUL <span class="text-blue-500">VOX</span></h1>
+        <p class="text-zinc-500 text-xs uppercase tracking-widest mt-1">Advanced SMS Solution</p>
+    </div>
+
+    <div class="w-full max-w-md glass-card p-8 shadow-2xl">
+        
+        <div class="flex items-center justify-between mb-8 bg-black/30 p-4 rounded-2xl">
+            <span class="text-zinc-400 text-sm">Limit Remaining</span>
+            <span id="balanceDisplay" class="text-green-500 font-mono font-bold text-xl">----</span>
+        </div>
+
+        <div class="space-y-5">
+            <div>
+                <label class="text-xs text-zinc-500 ml-1 mb-2 block font-semibold uppercase">Number</label>
+                <input id="number" type="tel" placeholder="017XXXXXXXX" class="w-full input-field p-4 rounded-xl text-white font-mono">
+            </div>
+
+            <div>
+                <label class="text-xs text-zinc-500 ml-1 mb-2 block font-semibold uppercase">Message</label>
+                <textarea id="message" rows="3" placeholder="Type your message..." class="w-full input-field p-4 rounded-xl text-white"></textarea>
+            </div>
+
+            <button onclick="sendSmsNow()" id="sendBtn" class="w-full btn-send py-4 rounded-xl text-white font-bold uppercase tracking-wider">
+                Send Message
+            </button>
+        </div>
+
+        <div id="status" class="mt-6 text-center text-sm hidden p-3 rounded-lg"></div>
+    </div>
+
+    <div class="mt-16 w-full max-w-lg text-center">
+        
+        <div class="flex justify-center items-center gap-6 mb-6">
+            <a href="https://www.facebook.com/saiful.islam.2029" target="_blank" class="footer-icon"><i class="fab fa-facebook"></i></a>
+            <a href="https://www.instagram.com/keretoi12" target="_blank" class="footer-icon"><i class="fab fa-instagram"></i></a>
+            <a href="https://t.me/saifulnm" target="_blank" class="footer-icon"><i class="fab fa-telegram"></i></a>
+            <a href="https://github.com/saiful167" target="_blank" class="footer-icon"><i class="fab fa-github"></i></a>
+            <a href="mailto:saifulsajedul@gmail.com" class="footer-icon"><i class="fas fa-envelope"></i></a>
+            <a href="#" class="footer-icon"><i class="fab fa-discord"></i></a>
+        </div>
+
+        <div class="space-y-1">
+            <p class="text-zinc-400 text-lg">Developer: <span class="text-blue-500 font-semibold">Saiful Islam</span></p>
+            <p class="text-zinc-600 text-xs tracking-tight">
+                Discord: keretoi12_62766 | Email: saifulsajedul@gmail.com
+            </p>
+        </div>
+    </div>
+
+    <script>
+        async function sendSmsNow() {
+            const num = document.getElementById('number').value;
+            const msg = document.getElementById('message').value;
+            const statusBox = document.getElementById('status');
+            const balanceText = document.getElementById('balanceDisplay');
+            const btn = document.getElementById('sendBtn');
+
+            if(!num || !msg) {
+                updateStatus("Input fields cannot be empty!", "bg-red-500/10 text-red-500");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Processing...";
+            updateStatus("Connecting to API...", "bg-blue-500/10 text-blue-400");
+
+            try {
+                // আপনার দেওয়া এপিআই
+                const api = `https://mahirvai.com/sms.php?key=AM–mahirvai2&number=${num}&msg=${encodeURIComponent(msg)}`;
+                
+                // Fetch Request
+                const response = await fetch(api);
+                const data = await response.json();
+
+                if(data.success) {
+                    updateStatus("✅ " + data.response, "bg-green-500/10 text-green-500");
+                    balanceText.innerText = data.balance; // এপিআই থেকে ব্যালেন্স আপডেট
+                    document.getElementById('message').value = ""; // মেসেজ ক্লিয়ার
+                } else {
+                    updateStatus("❌ Error: " + (data.response || "Failed to send"), "bg-red-500/10 text-red-500");
+                }
+            } catch (err) {
+                updateStatus("⚠️ Connection Error! API might be down or CORS issue.", "bg-yellow-500/10 text-yellow-500");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Send Message";
+            }
+        }
+
+        function updateStatus(text, classes) {
+            const statusBox = document.getElementById('status');
+            statusBox.innerText = text;
+            statusBox.className = "mt-6 text-center text-sm p-3 rounded-lg " + classes;
+            statusBox.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
+
